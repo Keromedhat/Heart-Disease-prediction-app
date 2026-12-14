@@ -7,11 +7,18 @@ Models/scaler.pkl before it reaches the classifier.
 from pathlib import Path
 
 import joblib
-import numpy as np
+import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 MODEL_DIR = Path(__file__).resolve().parent.parent / "Models"
+
+# Same order the model was trained on. Keep it in sync with the notebook.
+FEATURE_COLUMNS = [
+    "age", "sex", "Chest Pain", "Resting blood pressure", "Serum cholesterol",
+    "Fasting blood sugar", "restecg", "thalch", "Exercise induced angina",
+    "oldpeak", "slope", "ca", "thalassemia",
+]
 
 # ---------------- Page Config ----------------
 st.set_page_config(page_title="Heart Disease Prediction App", layout="centered")
@@ -92,8 +99,11 @@ with col2:
 if st.button("🔍 Predict"):
     # Feature order must match training: age, sex, cp, trestbps, chol, fbs,
     # restecg, thalch, exang, oldpeak, slope, ca, thal.
-    raw_input = np.array([[age, sex, cp, trestbps, chol,
-                           fbs, restecg, thalch, exang, oldpeak, slope, ca, thal]], dtype=float)
+    raw_input = pd.DataFrame(
+        [[age, sex, cp, trestbps, chol, fbs, restecg, thalch,
+          exang, oldpeak, slope, ca, thal]],
+        columns=FEATURE_COLUMNS,
+    )
     scaled_input = scaler.transform(raw_input)
 
     prediction = model.predict(scaled_input)[0]
